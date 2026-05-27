@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Markdown & Pricing Strategy Dashboard</title>
+    <meta name="description" content="An interactive markdown simulator and price optimization dashboard for retail analytics, margin planning, and inventory clearance.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                </div>
+                <h2>OptiPrice</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" id="btn-overview" onclick="switchTab('overview')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                    <span>Overview Dashboard</span>
+                </button>
+                <button class="nav-item" id="btn-simulator" onclick="switchTab('simulator')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path><path d="M9 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z"></path></svg>
+                    <span>Clearance Simulator</span>
+                </button>
+                <button class="nav-item" id="btn-elasticity" onclick="switchTab('elasticity')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path></svg>
+                    <span>Pricing Elasticity</span>
+                </button>
+                <button class="nav-item" id="btn-analyzer" onclick="switchTab('analyzer')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>Inventory Analyzer</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+                    <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <span id="theme-text">Light Mode</span>
+                </button>
+                <div class="user-profile">
+                    <div class="avatar">RM</div>
+                    <div class="user-info">
+                        <span class="user-name">Retail Manager</span>
+                        <span class="user-role">Pricing & Strategy</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>Markdown & Pricing Strategy</h1>
+                    <p class="subtitle" id="subtitle-text">Clearance simulation, markdown modeling, and demand optimization</p>
+                </div>
+                <div class="header-right">
+                    <!-- Preset Selector -->
+                    <div class="preset-container">
+                        <label for="dataset-preset">Scenario Preset:</label>
+                        <select id="dataset-preset" onchange="loadPresetDataset()">
+                            <option value="apparel">Spring Apparel End-of-Season</option>
+                            <option value="electronics">Electronics EOL Upgrade</option>
+                            <option value="grocery">Fresh Grocery Surplus</option>
+                            <option value="homeware">Home Decor Clearance</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="exportData()" id="btn-export">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export Report
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Panels -->
+            <div class="content-body">
+                
+                <!-- TAB 1: OVERVIEW DASHBOARD -->
+                <section id="tab-overview" class="tab-panel active">
+                    <!-- KPI Summary Ribbon -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon sales">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-title">Projected Revenue</span>
+                                <h3 class="kpi-value" id="kpi-revenue">$0</h3>
+                                <span class="kpi-change positive" id="kpi-revenue-trend">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                                    <span>Base Recovery</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon margin">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-title">Gross Margin %</span>
+                                <h3 class="kpi-value" id="kpi-margin">0%</h3>
+                                <span class="kpi-change positive" id="kpi-margin-trend">
+                                    <span>Healthy Margin</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon inventory">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-title">Sell-Through Rate (STR)</span>
+                                <h3 class="kpi-value" id="kpi-sellthrough">0%</h3>
+                                <span class="kpi-change" id="kpi-sellthrough-trend">
+                                    <span>Cleared Units</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-icon loss">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-title">Markdown Cost</span>
+                                <h3 class="kpi-value" id="kpi-markdown-cost">$0</h3>
+                                <span class="kpi-change negative" id="kpi-markdown-cost-trend">
+                                    <span>Discount impact</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Charts Grid -->
+                    <div class="dashboard-grid">
+                        <div class="card chart-card span-2">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Weekly Clearance Comparison</h3>
+                                    <span class="card-subtitle">Comparing optimized clearance path vs standard decay vs base no-markdown path</span>
+                                </div>
+                                <div class="chart-legend-custom">
+                                    <span class="legend-dot base"></span> Base
+                                    <span class="legend-dot strategy-a"></span> Decaying
+                                    <span class="legend-dot strategy-b"></span> Optimized
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-weekly-revenue"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3>Markdown Strategy Summary</h3>
+                                <span class="card-subtitle">Net revenue vs gross value vs margin</span>
+                            </div>
+                            <div class="chart-container mini-chart">
+                                <canvas id="chart-strategy-comparison"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlights & Strategy Recommendations Section -->
+                    <div class="advisor-section card">
+                        <div class="advisor-header">
+                            <div class="advisor-badge">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                <span>AI STRATEGY ADVISOR</span>
+                            </div>
+                            <h3>Optimized Clearance Recommendations</h3>
+                        </div>
+                        <div class="advisor-content">
+                            <div class="advisor-column">
+                                <h4>Current Status Analysis</h4>
+                                <ul class="advisor-list" id="advisor-status-list">
+                                    <!-- Dynamic elements filled by JS -->
+                                </ul>
+                            </div>
+                            <div class="advisor-column highlight">
+                                <h4>Recommended Strategy Plan</h4>
+                                <p id="advisor-recommendation-text">Analyzing your inventory performance and price elasticity to formulate the optimal clearance pathway...</p>
+                                <div class="advisor-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="switchTab('simulator')">Configure Simulator</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="applyOptimizedMarkdown()">Apply Optimized Rates</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: CLEARANCE MARKDOWN SIMULATOR -->
+                <section id="tab-simulator" class="tab-panel">
+                    <div class="simulator-layout">
+                        <!-- Left Panel: Configurations & Sliders -->
+                        <div class="simulator-controls card">
+                            <h3>Clearance Simulation Settings</h3>
+                            <p class="panel-desc">Model inventory runoff over a 6-week window. Adjust progressive discount levels to test impact on sell-through rates and profit margins.</p>
+                            
+                            <div class="control-group-header">
+                                <h4>Clearance Campaign Settings</h4>
+                            </div>
+
+                            <div class="control-grid-2">
+                                <div class="control-item">
+                                    <label for="sim-starting-stock">Initial Inventory Units</label>
+                                    <input type="number" id="sim-starting-stock" value="1000" min="50" max="100000" onchange="runSimulation()">
+                                </div>
+                                <div class="control-item">
+                                    <label for="sim-base-price">Original Retail Price ($)</label>
+                                    <input type="number" id="sim-base-price" value="80" min="1" max="1000" onchange="runSimulation()">
+                                </div>
+                                <div class="control-item">
+                                    <label for="sim-unit-cost">Unit COGS ($)</label>
+                                    <input type="number" id="sim-unit-cost" value="35" min="0" max="1000" onchange="runSimulation()">
+                                </div>
+                                <div class="control-item">
+                                    <label for="sim-weekly-velocity">Base Weekly Sales (Units)</label>
+                                    <input type="number" id="sim-weekly-velocity" value="80" min="1" max="5000" onchange="runSimulation()">
+                                </div>
+                            </div>
+
+                            <div class="control-item">
+                                <label for="sim-elasticity">Price Elasticity (Sensitivity)</label>
+                                <div class="slider-container">
+                                    <input type="range" id="sim-elasticity" min="1.0" max="4.5" step="0.1" value="2.2" oninput="updateSliderLabel('sim-elasticity-val', this.value); runSimulation();">
+                                    <span class="slider-value" id="sim-elasticity-val">2.2</span>
+                                </div>
+                                <span class="field-desc">How fast weekly demand rises as price falls (e.g. 2.2 means a 10% price cut increases demand by 22%).</span>
+                            </div>
+
+                            <div class="markdown-schedule-section">
+                                <div class="schedule-header">
+                                    <h4>Discount Schedule (% Off)</h4>
+                                    <button class="btn btn-text btn-sm" onclick="resetDiscountSchedule()">Reset Schedule</button>
+                                </div>
+                                
+                                <div class="weeks-sliders-grid">
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 1</span>
+                                        <input type="range" id="markdown-w1" min="0" max="90" step="5" value="10" oninput="updateWeeklyDiscount(1, this.value)">
+                                        <span class="week-val" id="markdown-w1-val">10%</span>
+                                    </div>
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 2</span>
+                                        <input type="range" id="markdown-w2" min="0" max="90" step="5" value="20" oninput="updateWeeklyDiscount(2, this.value)">
+                                        <span class="week-val" id="markdown-w2-val">20%</span>
+                                    </div>
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 3</span>
+                                        <input type="range" id="markdown-w3" min="0" max="90" step="5" value="30" oninput="updateWeeklyDiscount(3, this.value)">
+                                        <span class="week-val" id="markdown-w3-val">30%</span>
+                                    </div>
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 4</span>
+                                        <input type="range" id="markdown-w4" min="0" max="90" step="5" value="40" oninput="updateWeeklyDiscount(4, this.value)">
+                                        <span class="week-val" id="markdown-w4-val">40%</span>
+                                    </div>
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 5</span>
+                                        <input type="range" id="markdown-w5" min="0" max="90" step="5" value="50" oninput="updateWeeklyDiscount(5, this.value)">
+                                        <span class="week-val" id="markdown-w5-val">50%</span>
+                                    </div>
+                                    <div class="week-slider-card">
+                                        <span class="week-label">Week 6</span>
+                                        <input type="range" id="markdown-w6" min="0" max="90" step="5" value="60" oninput="updateWeeklyDiscount(6, this.value)">
+                                        <span class="week-val" id="markdown-w6-val">60%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Runoff Charts & Performance Stats -->
+                        <div class="simulator-results-group">
+                            <div class="card chart-card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Clearance Runoff Pattern</h3>
+                                        <span class="card-subtitle">Simulated weekly decline in inventory levels (Goal: Hit 0 remaining by Week 6)</span>
+                                    </div>
+                                    <div class="metric-highlight">
+                                        <span class="metric-label">Remaining Inventory</span>
+                                        <span class="metric-number-small" id="sim-ending-units">120 units</span>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="chart-inventory-runoff"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="simulator-metrics-grid">
+                                <div class="sim-metric-card">
+                                    <span class="sim-metric-title">Gross Revenue</span>
+                                    <h4 id="sim-gross-rev">$0</h4>
+                                    <span class="sim-metric-sub" id="sim-rev-recovery">0% recovery of retail value</span>
+                                </div>
+                                <div class="sim-metric-card">
+                                    <span class="sim-metric-title">Net Profit Margin</span>
+                                    <h4 id="sim-net-profit">$0</h4>
+                                    <span class="sim-metric-sub" id="sim-margin-percentage">0% margin</span>
+                                </div>
+                                <div class="sim-metric-card">
+                                    <span class="sim-metric-title">Stock Clearance (STR)</span>
+                                    <h4 id="sim-str">0%</h4>
+                                    <span class="sim-metric-sub" id="sim-clearance-status">Incomplete clearance</span>
+                                </div>
+                            </div>
+
+                            <div class="card sim-comparison-card">
+                                <div class="card-header">
+                                    <h3>Strategy Comparison Matrix</h3>
+                                </div>
+                                <table class="sim-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Strategy Scenario</th>
+                                            <th>Markdown Schedule</th>
+                                            <th>Revenue</th>
+                                            <th>Margin %</th>
+                                            <th>Sell-Through %</th>
+                                            <th>Liquidated Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sim-comparison-rows">
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: PRICING ELASTICITY & OPTIMIZATION -->
+                <section id="tab-elasticity" class="tab-panel">
+                    <div class="elasticity-layout">
+                        <!-- Left Panel: Elasticity Settings -->
+                        <div class="elasticity-controls card">
+                            <h3>Price Elasticity Optimizer</h3>
+                            <p class="panel-desc">Model consumer demand responsiveness to optimize the regular pricing structure before markdown phases. Understand where peak revenue and peak profit lie.</p>
+
+                            <div class="control-item">
+                                <label for="el-cost">Unit Production/Acquisition Cost (COGS)</label>
+                                <div class="input-with-symbol">
+                                    <span class="symbol">$</span>
+                                    <input type="number" id="el-cost" value="25" min="1" max="1000" onchange="runElasticityModel()">
+                                </div>
+                                <span class="field-desc">The minimum price floor to avoid selling at a gross loss.</span>
+                            </div>
+
+                            <div class="control-item">
+                                <label for="el-max-demand">Market Demand Constant (intercept)</label>
+                                <input type="number" id="el-max-demand" value="1200" min="10" max="100000" onchange="runElasticityModel()">
+                                <span class="field-desc">Hypothetical maximum quantity demanded if the item price was $0 (Q-intercept).</span>
+                            </div>
+
+                            <div class="control-item">
+                                <label for="el-sensitivity">Price Sensitivity Slope (b)</label>
+                                <div class="slider-container">
+                                    <input type="range" id="el-sensitivity" min="1" max="30" step="0.5" value="8" oninput="updateSliderLabel('el-sensitivity-val', this.value); runElasticityModel();">
+                                    <span class="slider-value" id="el-sensitivity-val">8</span>
+                                </div>
+                                <span class="field-desc">Linear demand decay factor. For every $1 increase in price, quantity sold drops by this value.</span>
+                            </div>
+
+                            <div class="price-slider-card">
+                                <label for="el-current-price">Simulated Unit Price ($)</label>
+                                <div class="price-slider-row">
+                                    <input type="range" id="el-current-price" min="5" max="150" step="1" value="65" oninput="updateSliderLabel('el-current-price-val', '$' + this.value); runElasticityModel();">
+                                    <span class="price-bubble" id="el-current-price-val">$65</span>
+                                </div>
+                            </div>
+
+                            <!-- Optimizer outputs -->
+                            <div class="opt-output-card">
+                                <h4>Optimization Summary</h4>
+                                <div class="opt-metric">
+                                    <span>Profit-Maximizing Price:</span>
+                                    <strong class="text-primary" id="opt-best-price">$0.00</strong>
+                                </div>
+                                <div class="opt-metric">
+                                    <span>Max Projected Profit:</span>
+                                    <strong class="text-success" id="opt-max-profit">$0.00</strong>
+                                </div>
+                                <div class="opt-metric">
+                                    <span>Optimal Units Sold:</span>
+                                    <strong id="opt-best-qty">0 units</strong>
+                                </div>
+                                <div class="opt-metric">
+                                    <span>Optimal Revenue:</span>
+                                    <strong id="opt-best-rev">$0.00</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Demand & Profit Curves -->
+                        <div class="elasticity-charts">
+                            <div class="card chart-card">
+                                <div class="card-header">
+                                    <h3>Demand Curve (Price vs Quantity)</h3>
+                                    <span class="card-subtitle">As price increases, sales volume decreases. The dot represents the selected price.</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="chart-demand-curve"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="card chart-card">
+                                <div class="card-header">
+                                    <h3>Revenue & Profit Optimization Curves</h3>
+                                    <span class="card-subtitle">Profits are maximized when Marginal Revenue (MR) equals Marginal Cost (MC).</span>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="chart-profit-curve"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: INVENTORY ANALYZER & MARKDOWN CANDIDATES -->
+                <section id="tab-analyzer" class="tab-panel">
+                    <div class="analyzer-layout card">
+                        <div class="analyzer-header-controls">
+                            <div>
+                                <h3>Slow-Moving Inventory Alert Panel</h3>
+                                <p class="panel-desc">Identify inventory items with poor sales velocity and high aging periods, and review auto-generated clearance suggestions.</p>
+                            </div>
+                            <div class="filters-row">
+                                <input type="text" id="analyzer-search" placeholder="Search by name/SKU..." onkeyup="filterInventoryTable()">
+                                <select id="filter-category" onchange="filterInventoryTable()">
+                                    <option value="all">All Categories</option>
+                                    <option value="apparel">Apparel</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="grocery">Grocery & Fresh</option>
+                                    <option value="homeware">Home Decor</option>
+                                </select>
+                                <select id="filter-status" onchange="filterInventoryTable()">
+                                    <option value="all">All Actions</option>
+                                    <option value="Markdown Candidate">Markdown Candidates</option>
+                                    <option value="Healthy Inventory">Healthy Items</option>
+                                    <option value="Urgent Clearance">Urgent Clearance</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th onclick="sortInventoryTable('sku')">SKU <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('name')">Product Details <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('category')">Category <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('age')">Age (Wks) <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('stock')">Inventory On-Hand <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('price')">Current Price <span class="sort-icon">↕</span></th>
+                                        <th onclick="sortInventoryTable('str')">Sell-Through (STR) <span class="sort-icon">↕</span></th>
+                                        <th>Recommendation</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-table-body">
+                                    <!-- Filled by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="analyzer-footer-actions">
+                            <div class="selection-status" id="selection-status-text">
+                                No items selected for bulk actions.
+                            </div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-secondary btn-sm" onclick="applyBulkMarkdown(15)">Apply 15% Discount</button>
+                                <button class="btn btn-secondary btn-sm" onclick="applyBulkMarkdown(30)">Apply 30% Discount</button>
+                                <button class="btn btn-primary btn-sm" onclick="applyBulkMarkdown('optimized')">Apply Strategic Markdown</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+</body>
+</html>
